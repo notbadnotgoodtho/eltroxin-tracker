@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Eltroxin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #1B2430;
+    --bg-deep: #141B25;
+    --card: #232E3D;
+    --card-hi: #2B3849;
+    --line: #37455A;
+    --text: #EDEAE3;
+    --text-dim: #9AA6B8;
+    --amber: #E8A33D;
+    --amber-dim: #6B5A38;
+    --periwinkle: #6B7A99;
+    --teal: #4FA88A;
+    --teal-dim: #2E4A42;
+    --danger: #C77B6B;
+    --radius: 20px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: radial-gradient(ellipse 120% 80% at 50% -10%, #26334480, transparent), var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display:flex;
+    justify-content:center;
+    padding: 28px 16px 48px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app{
+    width:100%;
+    max-width: 420px;
+  }
+  header{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    margin-bottom: 22px;
+  }
+  .brand{
+    font-family:'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-weight:600;
+    font-size: 26px;
+    letter-spacing: -0.01em;
+  }
+  .brand small{
+    display:block;
+    font-family:'Inter',sans-serif;
+    font-weight:500;
+    font-size:12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+  .gear{
+    background:none;
+    border: 1px solid var(--line);
+    color: var(--text-dim);
+    width:38px;height:38px;
+    border-radius: 12px;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition: border-color .15s, color .15s;
+  }
+  .gear:hover{ color:var(--text); border-color: var(--periwinkle); }
+  .gear:focus-visible, button:focus-visible, .chip:focus-visible{
+    outline: 2px solid var(--amber);
+    outline-offset: 2px;
+  }
+
+  .day-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 20px;
+  }
+  .day-pill .dot{ width:7px;height:7px;border-radius:50%; background: var(--periwinkle); flex-shrink:0; }
+  .day-pill.dose .dot{ background: var(--amber); box-shadow: 0 0 8px #E8A33D80; }
+  .day-pill span.date{ color: var(--text); font-weight:500; }
+
+  .ring-card{
+    background: linear-gradient(180deg, var(--card-hi), var(--card));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 30px 20px 26px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    margin-bottom: 16px;
+  }
+  .ring-wrap{ position:relative; width: 232px; height:232px; }
+  svg{ transform: rotate(-90deg); }
+  .track{ fill:none; stroke: var(--line); stroke-width: 10; }
+  .progress{
+    fill:none;
+    stroke: var(--amber);
+    stroke-width: 10;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1s linear, stroke .4s;
+  }
+  .milestone-mark{ fill: var(--bg-deep); stroke: var(--periwinkle); stroke-width:2; }
+  .milestone-mark.hit{ fill: var(--teal); stroke: var(--teal); }
+  .ring-center{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center;
+  }
+  .ring-center .label{
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+  .ring-center .time{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 30px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  .ring-center .sub{
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .take-btn{
+    margin-top: 22px;
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    padding: 15px 18px;
+    font-family:'Inter',sans-serif;
+    font-size: 15.5px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--amber);
+    color: #1B2430;
+    transition: transform .12s, filter .15s;
+  }
+  .take-btn:hover{ filter: brightness(1.06); }
+  .take-btn:active{ transform: scale(0.985); }
+  .take-btn.secondary{
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--text-dim);
+    font-weight: 500;
+  }
+  .taken-note{
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--text-dim);
+    display:flex;
+    align-items:center;
+    gap: 10px;
+  }
+  .taken-note button{
+    background:none;border:none;color:var(--amber);
+    font-size:13px; font-weight:600; cursor:pointer; padding:0;
+    font-family:'Inter',sans-serif;
+  }
+
+  .milestones{
+    display:flex;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .chip{
+    flex:1;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 13px 12px;
+    text-align:left;
+  }
+  .chip .top{
+    display:flex; align-items:center; gap:7px;
+    font-size:12px; font-weight:600; letter-spacing:0.02em;
+    color: var(--text-dim);
+    margin-bottom: 5px;
+  }
+  .chip.unlocked .top{ color: var(--teal); }
+  .chip .icon{ width:15px; text-align:center; }
+  .chip .val{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 15px;
+    color: var(--text);
+  }
+  .chip.unlocked .val{ color: var(--teal); }
+
+  .history{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 18px 18px;
+  }
+  .history h2{
+    font-family:'Inter',sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    font-weight: 600;
+    margin: 0 0 12px;
+  }
+  .history-row{
+    display:flex;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .hcol{
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    flex:1;
+  }
+  .hcol .d{
+    width: 100%;
+    aspect-ratio: 1;
+    max-width: 26px;
+    border-radius: 8px;
+    background: var(--bg-deep);
+    border: 1px solid var(--line);
+  }
+  .hcol .d.taken{ background: var(--amber); border-color: var(--amber); }
+  .hcol .d.today{ box-shadow: 0 0 0 2px var(--periwinkle); }
+  .hcol .lbl{ font-size: 10px; color: var(--text-dim); }
+
+  .empty-hint{
+    text-align:center;
+    color: var(--text-dim);
+    font-size: 13px;
+    padding: 6px 4px 0;
+  }
+
+  /* Settings sheet */
+  .sheet-backdrop{
+    position:fixed; inset:0; background: #0B0F15C0;
+    display:none; align-items:flex-end; justify-content:center;
+    z-index: 20;
+  }
+  .sheet-backdrop.open{ display:flex; }
+  .sheet{
+    background: var(--card-hi);
+    border: 1px solid var(--line);
+    border-bottom: none;
+    width: 100%; max-width: 420px;
+    border-radius: 20px 20px 0 0;
+    padding: 22px 20px calc(24px + env(safe-area-inset-bottom));
+  }
+  .sheet h3{
+    font-family:'Fraunces', serif;
+    font-weight: 600;
+    font-size: 19px;
+    margin: 0 0 4px;
+  }
+  .sheet p.desc{ color: var(--text-dim); font-size: 13px; margin: 0 0 18px; }
+  .field{ margin-bottom: 16px; }
+  .field label{
+    display:block; font-size: 13px; color: var(--text-dim); margin-bottom: 7px;
+  }
+  .field .row{ display:flex; align-items:center; gap:10px; }
+  .field input[type=number]{
+    width: 72px;
+    background: var(--bg-deep);
+    border: 1px solid var(--line);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 9px 10px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 14px;
+  }
+  .field .unit{ font-size: 13px; color: var(--text-dim); }
+  .sheet-actions{ display:flex; gap:10px; margin-top: 6px; }
+  .sheet-actions .take-btn{ margin-top:0; }
+
+  @media (prefers-reduced-motion: reduce){
+    .progress{ transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">Eltroxin<small>Dose & timing tracker</small></div>
+    <button class="gear" id="gearBtn" aria-label="Settings">⚙</button>
+  </header>
+
+  <div class="day-pill" id="dayPill">
+    <span class="dot"></span>
+    <span id="dayPillText">—</span>
+  </div>
+
+  <div class="ring-card">
+    <div class="ring-wrap">
+      <svg width="232" height="232" viewBox="0 0 232 232">
+        <circle class="track" cx="116" cy="116" r="100"></circle>
+        <circle class="progress" id="progressRing" cx="116" cy="116" r="100" stroke-dasharray="628.3" stroke-dashoffset="628.3"></circle>
+        <circle class="milestone-mark" id="foodMark" r="5"></circle>
+      </svg>
+      <div class="ring-center">
+        <div class="label" id="ringLabel">No dose logged</div>
+        <div class="time" id="ringTime">—:—:—</div>
+        <div class="sub" id="ringSub"></div>
+      </div>
+    </div>
+
+    <button class="take-btn" id="takeBtn">I took it</button>
+    <div class="taken-note" id="takenNote" style="display:none;">
+      <span id="takenText"></span>
+      <button id="undoBtn">Undo</button>
+    </div>
+  </div>
+
+  <div class="milestones">
+    <div class="chip" id="foodChip">
+      <div class="top"><span class="icon">🍽</span><span>Food</span></div>
+      <div class="val" id="foodVal">—</div>
+    </div>
+    <div class="chip" id="suppChip">
+      <div class="top"><span class="icon">💊</span><span>Supplements &amp; dairy</span></div>
+      <div class="val" id="suppVal">—</div>
+    </div>
+  </div>
+
+  <div class="history">
+    <h2>Last 14 days</h2>
+    <div class="history-row" id="historyRow"></div>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="sheetBackdrop">
+  <div class="sheet">
+    <h3>Wait times</h3>
+    <p class="desc">How long after taking Eltroxin before each is safe. Standard guidance is ~30–60 min for food and ~4 hours for calcium, iron, or dairy — adjust to what your doctor's told you.</p>
+    <div class="field">
+      <label for="foodInput">Food &amp; other medication</label>
+      <div class="row"><input type="number" id="foodInput" min="0" step="5"><span class="unit">minutes</span></div>
+    </div>
+    <div class="field">
+      <label for="suppInput">Supplements &amp; dairy (calcium / iron)</label>
+      <div class="row"><input type="number" id="suppInput" min="0" step="15"><span class="unit">minutes</span></div>
+    </div>
+    <div class="sheet-actions">
+      <button class="take-btn secondary" id="closeSheet">Cancel</button>
+      <button class="take-btn" id="saveSheet">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'eltroxin-state';
+const CIRC = 2 * Math.PI * 100;
+
+let state = {
+  doses: [],
+  settings: { foodMin: 30, suppMin: 240 }
+};
+
+function fmtHMS(ms){
+  if (ms < 0) ms = 0;
+  const totalSec = Math.floor(ms/1000);
+  const h = Math.floor(totalSec/3600);
+  const m = Math.floor((totalSec%3600)/60);
+  const s = totalSec%60;
+  const pad = n => String(n).padStart(2,'0');
+  return h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+}
+
+function fmtClock(ts){
+  return new Date(ts).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+}
+
+function dateOnly(ts){
+  const d = new Date(ts);
+  d.setHours(0,0,0,0);
+  return d.getTime();
+}
+
+async function load(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    if (res && res.value){
+      const parsed = JSON.parse(res.value);
+      state.doses = parsed.doses || [];
+      state.settings = Object.assign(state.settings, parsed.settings || {});
+    }
+  }catch(e){
+    // no saved state yet
+  }
+  render();
+  document.getElementById('foodInput').value = state.settings.foodMin;
+  document.getElementById('suppInput').value = state.settings.suppMin;
+}
+
+async function save(){
+  try{
+    await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
+  }catch(e){
+    console.error('save failed', e);
+  }
+}
+
+function logDose(){
+  state.doses.push({ ts: Date.now() });
+  save();
+  render();
+}
+
+function undoLast(){
+  state.doses.pop();
+  save();
+  render();
+}
+
+function lastDose(){
+  return state.doses.length ? state.doses[state.doses.length-1] : null;
+}
+
+function computeSchedule(){
+  const today = dateOnly(Date.now());
+  const last = lastDose();
+  if (!last) return { isDoseDay: true, nextDate: null };
+  const nextDate = dateOnly(last.ts) + 2*24*3600*1000;
+  return { isDoseDay: today >= nextDate, nextDate };
+}
+
+function renderDayPill(){
+  const { isDoseDay, nextDate } = computeSchedule();
+  const pill = document.getElementById('dayPill');
+  const txt = document.getElementById('dayPillText');
+  const todayStr = new Date().toLocaleDateString([], { weekday:'long', month:'short', day:'numeric' });
+  pill.classList.toggle('dose', isDoseDay);
+  if (isDoseDay){
+    txt.innerHTML = `Dose day &middot; <span class="date">${todayStr}</span>`;
+  } else {
+    const nextStr = new Date(nextDate).toLocaleDateString([], { weekday:'long', month:'short', day:'numeric' });
+    txt.innerHTML = `Rest day &middot; next dose <span class="date">${nextStr}</span>`;
+  }
+}
+
+function renderHistory(){
+  const row = document.getElementById('historyRow');
+  row.innerHTML = '';
+  const days = 14;
+  const takenDates = new Set(state.doses.map(d => dateOnly(d.ts)));
+  const today = dateOnly(Date.now());
+  for (let i = days-1; i >= 0; i--){
+    const day = today - i*24*3600*1000;
+    const col = document.createElement('div');
+    col.className = 'hcol';
+    const dot = document.createElement('div');
+    dot.className = 'd' + (takenDates.has(day) ? ' taken' : '') + (day === today ? ' today' : '');
+    const lbl = document.createElement('div');
+    lbl.className = 'lbl';
+    lbl.textContent = new Date(day).toLocaleDateString([], {weekday:'narrow'});
+    col.appendChild(dot);
+    col.appendChild(lbl);
+    row.appendChild(col);
+  }
+}
+
+function positionFoodMark(){
+  const last = lastDose();
+  const mark = document.getElementById('foodMark');
+  if (!last){ mark.style.opacity = 0; return; }
+  mark.style.opacity = 1;
+  const frac = Math.min(state.settings.foodMin / state.settings.suppMin, 1);
+  const angle = frac * 2 * Math.PI; // ring drawn from rotated -90deg start, matches dasharray progress direction
+  const cx = 116, cy = 116, r = 100;
+  const x = cx + r * Math.cos(angle - Math.PI/2 + Math.PI/2); // placeholder, corrected below
+  mark.setAttribute('cx', cx + r * Math.sin(angle));
+  mark.setAttribute('cy', cy - r * Math.cos(angle));
+}
+
+function tick(){
+  const last = lastDose();
+  const ring = document.getElementById('progressRing');
+  const ringLabel = document.getElementById('ringLabel');
+  const ringTime = document.getElementById('ringTime');
+  const ringSub = document.getElementById('ringSub');
+  const foodChip = document.getElementById('foodChip');
+  const suppChip = document.getElementById('suppChip');
+  const foodVal = document.getElementById('foodVal');
+  const suppVal = document.getElementById('suppVal');
+  const foodMark = document.getElementById('foodMark');
+
+  if (!last){
+    ring.style.strokeDashoffset = CIRC;
+    ring.style.stroke = 'var(--line)';
+    ringLabel.textContent = 'No dose logged';
+    ringTime.textContent = '—:—:—';
+    ringSub.textContent = 'Tap "I took it" to start timing';
+    foodChip.classList.remove('unlocked');
+    suppChip.classList.remove('unlocked');
+    foodVal.textContent = `Waits ${state.settings.foodMin}m`;
+    suppVal.textContent = `Waits ${Math.round(state.settings.suppMin/60*10)/10}h`;
+    foodMark.style.opacity = 0;
+    return;
+  }
+
+  const elapsedMs = Date.now() - last.ts;
+  const foodMs = state.settings.foodMin * 60000;
+  const suppMs = state.settings.suppMin * 60000;
+  const maxMs = Math.max(foodMs, suppMs);
+  const frac = Math.min(elapsedMs / maxMs, 1);
+
+  ring.style.strokeDashoffset = CIRC * (1 - frac);
+  ring.style.stroke = frac >= 1 ? 'var(--teal)' : 'var(--amber)';
+
+  positionFoodMark();
+  foodMark.classList.toggle('hit', elapsedMs >= foodMs);
+
+  const foodDone = elapsedMs >= foodMs;
+  const suppDone = elapsedMs >= suppMs;
+
+  foodChip.classList.toggle('unlocked', foodDone);
+  suppChip.classList.toggle('unlocked', suppDone);
+  foodVal.textContent = foodDone ? 'Clear to eat' : `in ${fmtHMS(foodMs - elapsedMs)}`;
+  suppVal.textContent = suppDone ? 'Clear now' : `in ${fmtHMS(suppMs - elapsedMs)}`;
+
+  if (frac >= 1){
+    ringLabel.textContent = 'All clear';
+    ringTime.textContent = fmtHMS(elapsedMs);
+    ringSub.textContent = `Taken at ${fmtClock(last.ts)}`;
+  } else {
+    ringLabel.textContent = 'Since dose';
+    ringTime.textContent = fmtHMS(elapsedMs);
+    ringSub.textContent = `Taken at ${fmtClock(last.ts)}`;
+  }
+}
+
+function render(){
+  renderDayPill();
+  renderHistory();
+  tick();
+
+  const takeBtn = document.getElementById('takeBtn');
+  const takenNote = document.getElementById('takenNote');
+  const takenText = document.getElementById('takenText');
+  const last = lastDose();
+  const loggedToday = last && dateOnly(last.ts) === dateOnly(Date.now());
+
+  if (loggedToday){
+    takeBtn.style.display = 'none';
+    takenNote.style.display = 'flex';
+    takenText.textContent = `Logged today at ${fmtClock(last.ts)}`;
+  } else {
+    takeBtn.style.display = 'block';
+    takenNote.style.display = 'none';
+  }
+}
+
+document.getElementById('takeBtn').addEventListener('click', logDose);
+document.getElementById('undoBtn').addEventListener('click', undoLast);
+
+const gearBtn = document.getElementById('gearBtn');
+const sheetBackdrop = document.getElementById('sheetBackdrop');
+gearBtn.addEventListener('click', () => sheetBackdrop.classList.add('open'));
+document.getElementById('closeSheet').addEventListener('click', () => sheetBackdrop.classList.remove('open'));
+sheetBackdrop.addEventListener('click', (e) => { if (e.target === sheetBackdrop) sheetBackdrop.classList.remove('open'); });
+document.getElementById('saveSheet').addEventListener('click', () => {
+  const f = parseInt(document.getElementById('foodInput').value, 10);
+  const s = parseInt(document.getElementById('suppInput').value, 10);
+  if (!isNaN(f) && f >= 0) state.settings.foodMin = f;
+  if (!isNaN(s) && s >= 0) state.settings.suppMin = s;
+  save();
+  sheetBackdrop.classList.remove('open');
+  render();
+});
+
+load();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
